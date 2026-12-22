@@ -1,0 +1,206 @@
+<Window x:Class="MP3Player.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:MP3Player"
+        Title="按鈕超大MP3播放器" Width="1000" Height="660" MinWidth="956" MinHeight="600"
+        WindowStartupLocation="CenterScreen" UseLayoutRounding="True"
+        FontFamily="Microsoft JhengHei UI" Background="#FFF7ED" Foreground="#5C4D66"
+        AllowDrop="True" DragEnter="Files_DragOver" DragOver="Files_DragOver" DragLeave="Files_DragLeave" Drop="Files_Drop">
+    <Window.Resources>
+        <!-- 馬卡龍配色 -->
+        <SolidColorBrush x:Key="Pink" Color="#FFB8CC"/>
+        <SolidColorBrush x:Key="Mint" Color="#B0EBD6"/>
+        <SolidColorBrush x:Key="Lavender" Color="#C7B8EB"/>
+        <SolidColorBrush x:Key="Butter" Color="#FFF2B5"/>
+        <SolidColorBrush x:Key="Peach" Color="#FFD9C2"/>
+        <SolidColorBrush x:Key="Sky" Color="#A8D9F0"/>
+        <SolidColorBrush x:Key="Ink" Color="#5C4D66"/>
+
+        <!-- 大按鈕：Tag 是圖示的路徑 -->
+        <Style x:Key="Big" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Height" Value="104"/>
+            <Setter Property="Margin" Value="7,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="Root">
+                            <Border CornerRadius="28" Background="{TemplateBinding Background}">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="10" ShadowDepth="3" Direction="270" Opacity="0.18"/>
+                                </Border.Effect>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <Path Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Fill="{StaticResource Ink}"
+                                      Height="36" Stretch="Uniform" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                                <ContentPresenter HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.7"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 小按鈕：Tag 是圖示字元 -->
+        <Style x:Key="Pill" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root" CornerRadius="18" Height="36" Padding="13,0" Background="{TemplateBinding Background}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="Segoe MDL2 Assets"
+                                           FontSize="14" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <ContentPresenter VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.7"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="22">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="440*" MinWidth="360"/>
+            <ColumnDefinition Width="22"/>
+            <ColumnDefinition Width="480*" MinWidth="300"/>
+        </Grid.ColumnDefinitions>
+
+        <StackPanel>
+            <!-- 目前播放 -->
+            <Border CornerRadius="24" Background="{StaticResource Butter}" Padding="16,14">
+                <StackPanel>
+                    <TextBlock Text="🎵 按鈕超大MP3播放器" FontSize="15" FontWeight="Bold" Opacity="0.6" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                    <l:MiddleText x:Name="NowPlaying" Size="26" Weight="Bold" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+            <!-- 進度 -->
+            <l:BigSlider x:Name="Progress" Fill="{StaticResource Pink}" BarHeight="34" Margin="0,18,0,2"/>
+            <DockPanel LastChildFill="False">
+                <TextBlock x:Name="TimeText" FontSize="16" FontWeight="Bold"/>
+                <TextBlock x:Name="DurationText" FontSize="16" FontWeight="Bold" DockPanel.Dock="Right"/>
+            </DockPanel>
+
+            <!-- 控制 -->
+            <UniformGrid Columns="3" Margin="-7,18,-7,0">
+                <Button Style="{StaticResource Big}" Background="{StaticResource Mint}" Content="播放" Tag="M0,0 L34,20 0,40Z" Click="Play_Click"/>
+                <Button Style="{StaticResource Big}" Background="{StaticResource Peach}" Content="暫停" Tag="M0,0H12V40H0Z M22,0H34V40H22Z" Click="Pause_Click"/>
+                <Button Style="{StaticResource Big}" Background="{StaticResource Pink}" Content="停止" Tag="M0,0H40V40H0Z" Click="Stop_Click"/>
+            </UniformGrid>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18">
+                <Button Style="{StaticResource Pill}" Background="{StaticResource Lavender}" Content="上一首" Tag="&#xE892;" Click="Previous_Click" Margin="0,0,14,0"/>
+                <Button Style="{StaticResource Pill}" Background="{StaticResource Lavender}" Content="下一首" Tag="&#xE893;" Click="Next_Click"/>
+            </StackPanel>
+
+            <!-- 音量 -->
+            <DockPanel>
+                <TextBlock Text="&#xE992;" FontFamily="Segoe MDL2 Assets" FontSize="24" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <TextBlock Text="&#xE995;" FontFamily="Segoe MDL2 Assets" FontSize="24" VerticalAlignment="Center" Margin="12,0,0,0" DockPanel.Dock="Right"/>
+                <l:BigSlider x:Name="VolumeSlider" Fill="{StaticResource Sky}" BarHeight="30"/>
+            </DockPanel>
+        </StackPanel>
+
+        <!-- 中間分隔線：左右拖曳調整兩側寬度 -->
+        <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext" Focusable="False" ToolTip="左右拖曳調整大小">
+            <GridSplitter.Template>
+                <ControlTemplate TargetType="GridSplitter">
+                    <Grid Background="Transparent">
+                        <Border x:Name="Grip" Width="6" Height="70" CornerRadius="3" Background="{StaticResource Lavender}"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Grip" Property="Background" Value="{StaticResource Ink}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </GridSplitter.Template>
+        </GridSplitter>
+
+        <!-- 播放清單 -->
+        <DockPanel Grid.Column="2">
+            <TextBlock DockPanel.Dock="Top" Text="播放清單（拖曳可排序）" FontSize="16" FontWeight="Bold" Margin="0,0,0,8"/>
+            <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,2">
+                <Button Style="{StaticResource Pill}" Background="{StaticResource Mint}" Content="檔案" Tag="&#xE710;" Click="AddFiles_Click" Margin="0,0,6,6"/>
+                <Button Style="{StaticResource Pill}" Background="{StaticResource Mint}" Content="資料夾" Tag="&#xE710;" Click="AddFolder_Click" Margin="0,0,6,6"/>
+                <Button Style="{StaticResource Pill}" Background="{StaticResource Butter}" Content="儲存清單" Tag="&#xE74E;" Click="Save_Click" Margin="0,0,6,6"/>
+                <Button Style="{StaticResource Pill}" Background="{StaticResource Sky}" Content="開啟清單" Tag="&#xE8B7;" Click="Open_Click" Margin="0,0,0,6"/>
+            </WrapPanel>
+            <Border x:Name="ListBorder" CornerRadius="22" Background="#99FFFFFF" BorderThickness="4" BorderBrush="Transparent" Padding="6">
+                <Grid>
+                    <ListBox x:Name="List" Background="Transparent" BorderThickness="0" Padding="0" Focusable="False"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Focusable" Value="False"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <ContentPresenter Margin="0,3"/>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Background="Transparent" ToolTip="{Binding Name}" TextElement.Foreground="{StaticResource Ink}"
+                                      MouseLeftButtonDown="Row_MouseDown" MouseMove="Row_MouseMove" DragEnter="Row_DragEnter">
+                                    <Border x:Name="Bg" CornerRadius="16" Opacity="0.6" Background="{StaticResource Pink}"/>
+                                    <Border x:Name="Outline" CornerRadius="16" BorderThickness="2" BorderBrush="Transparent"/>
+                                    <DockPanel Margin="12,10">
+                                        <TextBlock Text="&#xE700;" FontFamily="Segoe MDL2 Assets" FontSize="15" Opacity="0.4" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Number}" FontSize="15" FontWeight="Bold" MinWidth="26" TextAlignment="Center" VerticalAlignment="Center" Margin="10,0"/>
+                                        <Button DockPanel.Dock="Right" Click="Remove_Click" AutomationProperties.Name="移除" Margin="10,0,0,0">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Grid Width="20" Height="20" Opacity="0.5">
+                                                        <Ellipse Fill="{StaticResource Ink}"/>
+                                                        <Path Data="M6.5,6.5 L13.5,13.5 M13.5,6.5 L6.5,13.5" Stroke="White" StrokeThickness="2"/>
+                                                    </Grid>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                        </Button>
+                                        <TextBlock x:Name="Wave" DockPanel.Dock="Right" Text="&#xE767;" FontFamily="Segoe MDL2 Assets" FontSize="17"
+                                                   VerticalAlignment="Center" Margin="10,0,0,0" Visibility="Collapsed"/>
+                                        <l:MiddleText x:Name="Title" Text="{Binding Name}" Size="16" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                                    </DockPanel>
+                                </Grid>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding ColorIndex}" Value="1"><Setter TargetName="Bg" Property="Background" Value="{StaticResource Mint}"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding ColorIndex}" Value="2"><Setter TargetName="Bg" Property="Background" Value="{StaticResource Lavender}"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding ColorIndex}" Value="3"><Setter TargetName="Bg" Property="Background" Value="{StaticResource Butter}"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding ColorIndex}" Value="4"><Setter TargetName="Bg" Property="Background" Value="{StaticResource Peach}"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding ColorIndex}" Value="5"><Setter TargetName="Bg" Property="Background" Value="{StaticResource Sky}"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding Active}" Value="True">
+                                        <Setter TargetName="Bg" Property="Opacity" Value="1"/>
+                                        <Setter TargetName="Outline" Property="BorderBrush" Value="#805C4D66"/>
+                                        <Setter TargetName="Title" Property="Weight" Value="Bold"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Playing}" Value="True"><Setter TargetName="Wave" Property="Visibility" Value="Visible"/></DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock x:Name="EmptyHint" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
+                               FontSize="18" FontWeight="Bold" Opacity="0.5">把 mp3 檔案或資料夾拖到這裡<LineBreak/>或按「檔案」「資料夾」加入</TextBlock>
+                </Grid>
+            </Border>
+        </DockPanel>
+    </Grid>
+</Window>
